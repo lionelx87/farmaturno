@@ -48,6 +48,19 @@ function today(): string {
   return new Date().toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).slice(0, 10);
 }
 
+async function describeFailure(response: Response): Promise<string> {
+  const { host, pathname } = new URL(ENDPOINT_URL);
+  const body = await response.text().catch(() => '');
+  return JSON.stringify({
+    status: response.status,
+    endpoint: `${host}${pathname}`,
+    server: response.headers.get('server'),
+    cfRay: response.headers.get('cf-ray'),
+    cfMitigated: response.headers.get('cf-mitigated'),
+    body: body.replace(/<(style|script)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600),
+  });
+}
+
 export async function fetchPharmacies(): Promise<Pharmacy[]> {
   if (cache && cache.date === today()) {
     return cache.data;
@@ -55,7 +68,7 @@ export async function fetchPharmacies(): Promise<Pharmacy[]> {
 
   const response = await fetch(ENDPOINT_URL);
   if (!response.ok) {
-    throw new Error(`Failed to fetch pharmacies: ${response.status}`);
+    throw new Error(`Failed to fetch pharmacies: ${await describeFailure(response)}`);
   }
 
   const raw: PharmacyRaw[] = await response.json();
