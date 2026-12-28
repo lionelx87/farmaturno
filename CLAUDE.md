@@ -26,7 +26,7 @@ Aplicación web moderna y responsive que muestra las farmacias de turno de una c
 Ver detalle completo en `docs/architecture.md`.
 
 Resumen:
-- Un único endpoint externo devuelve todas las farmacias de turno en un rango amplio de fechas (3 años atrás hasta 2 días adelante).
+- Un único endpoint externo devuelve todas las farmacias de turno en un rango amplio de fechas (unos 3 años atrás hasta varias semanas adelante, según lo publicado por la fuente).
 - El fetch se realiza **una sola vez por día** desde el servidor, con caché de 24hs.
 - **Todo el filtrado por fecha es client-side**, sin llamados adicionales al servidor.
 - El island React recibe el dataset completo como prop y opera de forma autónoma.

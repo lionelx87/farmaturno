@@ -27,7 +27,7 @@ El proyecto usa `output: 'server'` (SSR) en lugar de `output: 'static'`.
 ### El endpoint externo
 
 - Existe un único endpoint (no controlado por el equipo) que devuelve un array con todas las farmacias de turno.
-- El rango de datos que devuelve abarca desde aproximadamente 3 años atrás hasta algunos días adelante de la fecha en que se realiza la consulta.
+- El rango de datos que devuelve abarca desde aproximadamente 3 años atrás hasta varias semanas adelante. El límite futuro depende de lo que haya publicado la fuente: el 28/12/2026 llegaba hasta el 31/01/2027.
 - No es posible pedir un subconjunto de fechas: siempre devuelve el rango completo.
 
 ### Fetch diario con caché
@@ -39,7 +39,9 @@ Los datos de turno no cambian dentro de un mismo día. Una vez obtenidos, son v�
 
 **Consecuencia importante:** el servidor nunca llama al endpoint externo más de una vez por día, independientemente de cuántos usuarios accedan a la app.
 
-**Falla del endpoint:** si el fetch falla, `index.astro` atrapa el error, responde **503** y renderiza una pantalla estática de "no disponible" sin montar el island. Sin datos la app no tiene utilidad, por lo que no se intenta un mapa vacío. El endpoint (barilochense.com, detrás de Cloudflare) bloquea las IPs de datacenter de Vercel con 403 desde octubre 2026; no se resuelve cambiando región ni headers.
+**Falla del endpoint:** si el fetch falla, `index.astro` atrapa el error, responde **503** y renderiza una pantalla estática de "no disponible" sin montar el island. Sin datos la app no tiene utilidad, por lo que no se intenta un mapa vacío. El error registrado incluye status, endpoint, cabeceras de Cloudflare (`server`, `cf-ray`, `cf-mitigated`) y el comienzo de la respuesta.
+
+**Bloqueo actual (desde octubre 2026):** Cloudflare, delante de barilochense.com, responde a los fetch de Vercel con un desafío para navegadores (403, `cf-mitigated: challenge`, "Just a moment..."), que un servidor no puede resolver. No afecta a todos los pedidos: el 28/12/2026 un preview obtuvo los datos mientras producción era rechazada, con el mismo código y región. Probablemente dependa de la IP de salida, aunque no está confirmado. La solución estable es que barilochense.com autorice el acceso.
 
 ### Filtrado client-side
 
